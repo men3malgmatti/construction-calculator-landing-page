@@ -1,6 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
+import AppStoreButton from '../components/AppStoreButton.astro';
 import { SITE_URL, APP_STORE_URL, CALCULATORS } from '../lib/site.ts';
+
+const shots = [
+  ['store-feet-inches.webp', 'Calculate in feet and inches'],
+  ['store-units.webp', 'Use any unit'],
+  ['store-convert.webp', 'Convert in one tap'],
+  ['store-roof-stairs.webp', 'Solve roofs and stairs'],
+  ['store-concrete.webp', 'Estimate materials'],
+];
+
+const tools = [
+  ['Feet-inch-fraction keypad', 'Add, subtract, multiply and divide lengths as you read them off the tape.'],
+  ['Stairs and stringers', 'Risers, treads, riser height, tread depth and stringer length.'],
+  ['Roof, pitch and rafters', 'Pitch, angle, common and hip rafters, and jack rafter lengths.'],
+  ['Right triangle', 'Missing side or angle from any two values.'],
+  ['Arc, circle and polygon', 'Lengths, areas and angles for curved and multi-sided layouts.'],
+  ['On-center layout', 'Spacing marks along a wall or deck.'],
+  ['Concrete, drywall and studs', 'Cubic yards and bags, sheet counts and stud counts.'],
+  ['Saved history', 'Each tool keeps your entries, and the tape saves past calculations.'],
+];
+
+const faq = [
+  ['Is Xcal free?', 'Xcal is free to download, and the feet-inch-fraction calculator is free to use with no limit. The construction tools, like stairs, roof and concrete, are part of the paid plan.'],
+  ['What units does Xcal work in?', 'Feet, inches, feet-inches, yards, meters, centimeters and millimeters for length, plus kilograms, grams, pounds, ounces and board feet.'],
+  ['Which devices does it run on?', 'Xcal is an iPhone app on the App Store. The calculators on this website work in any browser.'],
+  ['Are the calculators on this website free?', 'Yes. They are free, need no sign-up, and run in your browser.'],
+  ['Do the website calculators give the same answers as the app?', 'Yes. They use the same formulas as the app, for stairs, rafters, roof pitch, triangles, concrete, studs and feet-inch-fraction math.'],
+  ['Which tools are in the app?', 'Stairs, roof, pitch, angle, right triangle, arc, circle, polygon, on-center layout, concrete, drywall and studs, on top of the feet-inch-fraction calculator.'],
+];
 
 const jsonLd = [
   {
@@ -14,23 +43,12 @@ const jsonLd = [
     image: `${SITE_URL}/assets/logo.png`,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Xcal', url: `${SITE_URL}/` },
   {
     '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'Xcal',
-    url: `${SITE_URL}/`,
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   },
-];
-
-const tools = [
-  ['Feet-inch-fraction calculator', 'Add, subtract, multiply and divide in feet, inches and fractions.'],
-  ['Stairs and stringers', 'Risers, treads, riser height, tread depth and stringer length.'],
-  ['Roof, pitch and rafters', 'Pitch, angle, common and hip rafters, and jack rafter lengths.'],
-  ['Right triangle', 'Missing sides and angle from any two values.'],
-  ['Arc, circle and polygon', 'Lengths, areas and angles for curved and multi-sided layouts.'],
-  ['On-center layout', 'Spacing marks along a wall or deck.'],
-  ['Concrete, drywall and studs', 'Cubic yards and bags, sheet counts and stud counts.'],
-  ['Saved results', 'Each tool keeps your entries, and the history tape saves your calculations.'],
 ];
 ---
 <Base
@@ -38,35 +56,116 @@ const tools = [
   description="Construction calculator app for iPhone. Feet-inch-fraction math and tools for stairs, roofs, rafters, triangles, concrete and studs. Free online calculators."
   jsonLd={jsonLd}
 >
-  <div class="wrap">
-    <section class="hero">
-      <h1>Construction calculator for feet, inches and fractions</h1>
-      <p class="lead">Xcal is an iPhone app for construction math. It works in feet, inches and fractions, and has tools for stairs, roofs, rafters, triangles, concrete, drywall and studs.</p>
-      <a class="btn" href={APP_STORE_URL} data-appstore="home-hero">Download on the App Store</a>
-    </section>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Construction calculator for iPhone</span>
+        <h1>Jobsite math in <em>feet, inches and fractions</em></h1>
+        <p class="lead">Type 5 ft 3 1/2 in + 6 ft 7 in and get 11 ft 10 1/2 in. No converting to decimals and back. Then work out stairs, rafters, roof pitch, concrete and studs from the same app.</p>
+        <div class="btn-row">
+          <AppStoreButton placement="home-hero" />
+          <a class="btn btn-ghost" href="#calculators">Try a free calculator ▶</a>
+        </div>
+        <p class="hero-note">Free to download. Free online calculators below, no sign-up.</p>
+      </div>
+      <div class="hero-media">
+        <img src="/assets/jobsite.webp" alt="iPhone running Xcal showing 11 ft 10 1/2 in, on top of building plans with a tape measure" width="1242" height="1648" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
 
-    <section>
-      <h2>Free online calculators</h2>
+  <div class="trades">
+    <div class="wrap">
+      <strong>Used in</strong>
+      <span>Framing</span><span>General contracting</span><span>Concrete</span><span>Roofing</span><span>Masonry</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">See it in action</span>
+        <h2>One app for the numbers on the job</h2>
+        <p>The same screens you get on the App Store.</p>
+      </div>
+      <div class="shots">
+        {shots.map(([file, caption]) => (
+          <figure>
+            <img src={`/assets/${file}`} alt={`Xcal screenshot: ${caption}`} width="560" height="1212" loading="lazy" />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>From tape measure to answer in four steps</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Measure</h3><p>Read the length off your tape, like <code>5' 3 1/2"</code>.</p></li>
+        <li><h3>Type it as is</h3><p>Enter feet, inches and fractions on the keypad. No decimals.</p></li>
+        <li><h3>Pick a tool</h3><p>Add lengths, or open stairs, roof, concrete, studs and more.</p></li>
+        <li><h3>Cut</h3><p>Read the answer in feet, inches and the fraction you set, like <code>11' 10 1/2"</code>.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="calculators">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Free online calculators</span>
+        <h2>Try the math right here</h2>
+        <p>Each calculator uses the same formulas as the app and shows how the answer is worked out.</p>
+      </div>
       <ul class="calc-list">
         {CALCULATORS.map((c) => (
-          <li><a href={`/${c.slug}/`}><strong>{c.name}</strong><span>{c.short}</span></a></li>
+          <li><a href={`/${c.slug}/`}><strong>{c.name}</strong><span>{c.short}</span><em>Open calculator →</em></a></li>
         ))}
       </ul>
-    </section>
+    </div>
+  </section>
 
-    <section>
-      <h2>What is in the app</h2>
-      <ul class="features">
-        {tools.map(([name, text]) => <li><strong>{name}</strong>{text}</li>)}
-      </ul>
-    </section>
-
-    <section class="cta">
-      <div>
-        <h2>Get Xcal for iPhone</h2>
-        <p>Free to download on the App Store.</p>
+  <section class="section section-soft">
+    <div class="wrap split">
+      <div class="split-media">
+        <img src="/assets/app-calculator.webp" alt="Xcal calculator screen with feet, inch and fraction keys and tool buttons" width="520" height="1133" loading="lazy" />
       </div>
-      <a class="btn" href={APP_STORE_URL} data-appstore="home-bottom">Download on the App Store</a>
-    </section>
-  </div>
+      <div>
+        <div class="section-head">
+          <span class="eyebrow">What is in the app</span>
+          <h2>Every tool sits one tap from the keypad</h2>
+        </div>
+        <ul class="feature-list">
+          {tools.map(([name, text]) => <li><strong>{name}</strong><span>{text}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head center">
+        <span class="eyebrow">FAQ</span>
+        <h2>Questions</h2>
+      </div>
+      <div class="faq">
+        {faq.map(([q, a]) => (
+          <details><summary>{q}</summary><p>{a}</p></details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-bottom: 80px">
+    <div class="final">
+      <div>
+        <h2>Get Xcal on your iPhone</h2>
+        <p>Feet-inch-fraction math and construction tools in your pocket. Free to download.</p>
+      </div>
+      <AppStoreButton placement="home-bottom" variant="dark" />
+    </div>
+  </section>
 </Base>

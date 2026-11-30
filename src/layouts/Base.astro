@@ -1,5 +1,6 @@
 ---
-import { SITE_URL, APP_NAME, APP_STORE_ID, CALCULATORS } from '../lib/site.ts';
+import { SITE_URL, APP_NAME, APP_STORE_ID, CALCULATORS, CONTACT_EMAIL } from '../lib/site.ts';
+import AppStoreButton from '../components/AppStoreButton.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 }
 const { title, description, jsonLd = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
-const ogImage = `${SITE_URL}/assets/logo.png`;
+const ogImage = `${SITE_URL}/assets/og.jpg`;
 ---
 <!doctype html>
 <html lang="en">
@@ -19,7 +20,7 @@ const ogImage = `${SITE_URL}/assets/logo.png`;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#F97316" />
+    <meta name="theme-color" content="#0B1220" />
     <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`} />
     <link rel="icon" type="image/png" href="/assets/logo.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -29,7 +30,7 @@ const ogImage = `${SITE_URL}/assets/logo.png`;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
     <script is:inline>
       !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset get_distinct_id".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
@@ -50,10 +51,15 @@ const ogImage = `${SITE_URL}/assets/logo.png`;
     <header class="site-header">
       <div class="wrap header-row">
         <a href="/" class="brand">
-          <img src="/assets/logo.png" alt="Xcal app icon" width="36" height="36" />
+          <img src="/assets/logo.png" alt="" width="34" height="34" />
           <span>Xcal</span>
         </a>
-        <a class="btn btn-small" href={`https://apps.apple.com/us/app/id${APP_STORE_ID}`} data-appstore="header">Get the app</a>
+        <nav class="nav" aria-label="Main">
+          <a href="/#calculators">Calculators</a>
+          <a href="/#how">How it works</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <AppStoreButton placement="header" label="Get the app" small />
       </div>
     </header>
     <main>
@@ -61,15 +67,28 @@ const ogImage = `${SITE_URL}/assets/logo.png`;
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        <nav class="footer-calcs" aria-label="Calculators">
-          {CALCULATORS.map((c) => <a href={`/${c.slug}/`}>{c.name}</a>)}
-        </nav>
-        <p class="footer-legal">
-          © 2026 Xcal ·
-          <a href="/privacy.html">Privacy Policy</a> ·
-          <a href="/terms.html">Terms of Service</a> ·
-          <a href="mailto:monem.dakheel@gmail.com">Contact</a>
-        </p>
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="/" class="brand"><img src="/assets/logo.png" alt="" width="34" height="34" /><span>Xcal</span></a>
+            <p>Construction calculator for iPhone. Feet, inches and fractions, with tools for stairs, roofs, concrete and more.</p>
+            <AppStoreButton placement="footer" small />
+          </div>
+          <nav class="footer-calcs" aria-label="Calculators">
+            <h3>Free calculators</h3>
+            <ul>{CALCULATORS.map((c) => <li><a href={`/${c.slug}/`}>{c.name}</a></li>)}</ul>
+          </nav>
+          <div>
+            <h3>Xcal</h3>
+            <ul>
+              <li><a href="/#how">How it works</a></li>
+              <li><a href="/#faq">FAQ</a></li>
+              <li><a href="/privacy.html">Privacy Policy</a></li>
+              <li><a href="/terms.html">Terms of Service</a></li>
+              <li><a href={`mailto:${CONTACT_EMAIL}`}>Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="footer-legal">© 2026 Xcal</p>
       </div>
     </footer>
   </body>

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE_URL, APP_STORE_URL, CALCULATORS } from '../lib/site.ts';
+import AppStoreButton from './AppStoreButton.astro';
+import { SITE_URL, CALCULATORS } from '../lib/site.ts';
 
 interface Props {
   slug: string;
@@ -34,33 +35,41 @@ const jsonLd = [
 const others = CALCULATORS.filter((c) => c.slug !== slug);
 ---
 <Base title={title} description={description} jsonLd={jsonLd}>
-  <article class="wrap calc-page">
-    <h1>{h1}</h1>
-    <p class="lead">{intro}</p>
+  <header class="page-hero">
+    <div class="wrap narrow">
+      <p class="crumbs"><a href="/">Xcal</a> / <a href="/#calculators">Calculators</a></p>
+      <h1>{h1}</h1>
+      <p class="lead">{intro}</p>
+    </div>
+  </header>
 
+  <article class="wrap narrow calc-page">
     <section class="calc-card" aria-label="Calculator">
       <slot />
     </section>
 
-    <section class="cta">
+    <section class="app-cta">
+      <img src="/assets/app-calculator.webp" alt="" width="520" height="1133" loading="lazy" />
       <div>
-        <h2>Use it on the job</h2>
-        <p>Xcal for iPhone does this calculation with a feet-inch-fraction keypad and keeps your results saved.</p>
+        <h2>Do this on the job, on your iPhone</h2>
+        <p>Xcal has a feet-inch-fraction keypad, this tool and more, and keeps your entries saved.</p>
+        <AppStoreButton placement={`page-${slug}`} variant="dark" />
       </div>
-      <a class="btn" href={APP_STORE_URL} data-appstore={`page-${slug}`}>Download on the App Store</a>
     </section>
 
     <section class="explain">
       <slot name="explain" />
     </section>
+  </article>
 
-    <section class="more">
+  <section class="more section-soft">
+    <div class="wrap">
       <h2>Other construction calculators</h2>
       <ul class="calc-list">
         {others.map((c) => (
-          <li><a href={`/${c.slug}/`}><strong>{c.name}</strong><span>{c.short}</span></a></li>
+          <li><a href={`/${c.slug}/`}><strong>{c.name}</strong><span>{c.short}</span><em>Open calculator →</em></a></li>
         ))}
       </ul>
-    </section>
-  </article>
+    </div>
+  </section>
 </Base>
