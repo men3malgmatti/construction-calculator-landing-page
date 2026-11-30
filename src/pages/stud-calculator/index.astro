@@ -1,0 +1,56 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import LengthInput from '../../components/LengthInput.astro';
+---
+<CalcPage
+  slug="stud-calculator"
+  title="Stud Calculator: How Many Studs for a Wall | Xcal"
+  description="Free stud calculator. Enter wall length in feet and inches and stud spacing to get the number of studs, including corners and T-intersections."
+  h1="Stud Calculator"
+  intro="Enter the length of the wall and the stud spacing. Add the number of corners and T-intersections (where another wall ties in). You get the number of studs for the wall."
+>
+  <form id="studs">
+    <div class="inputs">
+      <LengthInput name="len" label="Wall length" ft="12" />
+      <label class="field"><span>Spacing (on center)</span>
+        <select name="oc">
+          <option value="12">12 in</option>
+          <option value="16" selected>16 in</option>
+          <option value="24">24 in</option>
+        </select>
+      </label>
+      <label class="field"><span>Corners</span><input name="corners" type="text" inputmode="numeric" value="0" /></label>
+      <label class="field"><span>T-intersections</span><input name="tees" type="text" inputmode="numeric" value="0" /></label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Total studs</dt><dd data-out="total">—</dd></div>
+      <div><dt>Wall studs</dt><dd data-out="wall">—</dd></div>
+      <div><dt>Extra for corners and T's</dt><dd data-out="extras">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How the stud count works</h2>
+    <p>Wall studs = <code>wall length ÷ spacing</code>, rounded up, plus 1 for the stud at the far end. Each corner and each T-intersection adds one stud to back the wall that meets it.</p>
+    <p>The count does not include extra studs for door and window openings (king and jack studs), top and bottom plates, or blocking.</p>
+    <h2>Example</h2>
+    <p>A 12 ft wall at 16 in on center: 144 ÷ 16 = 9, plus 1 = 10 studs. With one corner it is 11.</p>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { computeStuds } from '../../lib/calc.ts';
+  import { bind, lengthOf, numOf, show, val } from '../../lib/dom.ts';
+
+  const form = document.getElementById('studs') as HTMLFormElement;
+  const empty = { total: '—', wall: '—', extras: '—' };
+  bind(form, () => {
+    const len = lengthOf(form, 'len');
+    const corners = numOf(form, 'corners') ?? 0, tees = numOf(form, 'tees') ?? 0;
+    if (len === null || Number.isNaN(corners) || Number.isNaN(tees)) return show(form, { ...empty, error: 'Check the numbers. Inches can be 4, 4.5 or 4 1/2.' });
+    const r = computeStuds(len ?? 0, Number(val(form, 'oc')), corners, tees);
+    if (!r) return show(form, { ...empty, error: '' });
+    show(form, { error: '', total: String(r.total), wall: String(r.wallStuds), extras: String(r.extras) });
+  });
+</script>

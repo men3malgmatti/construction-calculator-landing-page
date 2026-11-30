@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_URL, APP_STORE_URL, CALCULATORS } from '../lib/site.ts';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  h1: string;
+  intro: string;
+}
+const { slug, title, description, h1, intro } = Astro.props;
+const url = `${SITE_URL}/${slug}/`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: h1,
+    url,
+    description,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (web browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Xcal', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: h1, item: url },
+    ],
+  },
+];
+const others = CALCULATORS.filter((c) => c.slug !== slug);
+---
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <article class="wrap calc-page">
+    <h1>{h1}</h1>
+    <p class="lead">{intro}</p>
+
+    <section class="calc-card" aria-label="Calculator">
+      <slot />
+    </section>
+
+    <section class="cta">
+      <div>
+        <h2>Use it on the job</h2>
+        <p>Xcal for iPhone does this calculation with a feet-inch-fraction keypad and keeps your results saved.</p>
+      </div>
+      <a class="btn" href={APP_STORE_URL} data-appstore={`page-${slug}`}>Download on the App Store</a>
+    </section>
+
+    <section class="explain">
+      <slot name="explain" />
+    </section>
+
+    <section class="more">
+      <h2>Other construction calculators</h2>
+      <ul class="calc-list">
+        {others.map((c) => (
+          <li><a href={`/${c.slug}/`}><strong>{c.name}</strong><span>{c.short}</span></a></li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</Base>

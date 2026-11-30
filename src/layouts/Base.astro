@@ -1,0 +1,76 @@
+---
+import { SITE_URL, APP_NAME, APP_STORE_ID, CALCULATORS } from '../lib/site.ts';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  jsonLd?: Record<string, unknown>[];
+}
+const { title, description, jsonLd = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const ogImage = `${SITE_URL}/assets/logo.png`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#F97316" />
+    <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`} />
+    <link rel="icon" type="image/png" href="/assets/logo.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={APP_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+    {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+    <script is:inline>
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset get_distinct_id".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+      posthog.init('phc_CWDx9Ex8hStyUyRWMaSvPvHdg4UyiuixHnt6m3xkRmXp', {
+        api_host: 'https://us.i.posthog.com',
+        person_profiles: 'identified_only',
+        persistence: 'memory',
+        autocapture: false,
+        capture_pageview: true,
+      });
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[data-appstore]');
+        if (a) posthog.capture('Website App Store Click', { page: location.pathname, placement: a.dataset.appstore });
+      });
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a href="/" class="brand">
+          <img src="/assets/logo.png" alt="Xcal app icon" width="36" height="36" />
+          <span>Xcal</span>
+        </a>
+        <a class="btn btn-small" href={`https://apps.apple.com/us/app/id${APP_STORE_ID}`} data-appstore="header">Get the app</a>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <nav class="footer-calcs" aria-label="Calculators">
+          {CALCULATORS.map((c) => <a href={`/${c.slug}/`}>{c.name}</a>)}
+        </nav>
+        <p class="footer-legal">
+          © 2026 Xcal ·
+          <a href="/privacy.html">Privacy Policy</a> ·
+          <a href="/terms.html">Terms of Service</a> ·
+          <a href="mailto:monem.dakheel@gmail.com">Contact</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

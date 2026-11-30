@@ -1,0 +1,87 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import LengthInput from '../../components/LengthInput.astro';
+---
+<CalcPage
+  slug="feet-and-inches-calculator"
+  title="Feet and Inches Calculator with Fractions | Xcal"
+  description="Free feet and inches calculator. Add and subtract measurements in feet, inches and fractions, or multiply and divide them by a number. Results to 1/16 inch."
+  h1="Feet and Inches Calculator"
+  intro="Add or subtract two measurements, or multiply and divide one by a number. Type inches as 6, 6.5 or 6 1/2. The answer comes back in feet, inches and fractions, and in decimal feet, inches and metric."
+>
+  <form id="ftin">
+    <div class="inputs">
+      <LengthInput name="a" label="First measurement" ft="5" inch="7 3/8" />
+      <label class="field"><span>Operation</span>
+        <select name="op">
+          <option value="+">+ add</option>
+          <option value="-">− subtract</option>
+          <option value="*">× multiply by a number</option>
+          <option value="/">÷ divide by a number</option>
+        </select>
+      </label>
+      <div data-show="len"><LengthInput name="b" label="Second measurement" ft="2" inch="9 3/4" /></div>
+      <label class="field" data-show="num" hidden><span>Number</span><input name="n" type="text" inputmode="decimal" value="2" /></label>
+      <label class="field"><span>Round to</span>
+        <select name="prec">
+          <option value="8">1/8 in</option>
+          <option value="16" selected>1/16 in</option>
+          <option value="32">1/32 in</option>
+          <option value="64">1/64 in</option>
+        </select>
+      </label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Result</dt><dd data-out="ftin">—</dd></div>
+      <div><dt>Inches</dt><dd data-out="in">—</dd></div>
+      <div><dt>Decimal feet</dt><dd data-out="ft">—</dd></div>
+      <div><dt>Centimeters</dt><dd data-out="cm">—</dd></div>
+      <div><dt>Meters</dt><dd data-out="m">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How it works</h2>
+    <p>Both measurements are turned into inches (feet × 12 + inches + fraction), the math is done on inches, and the result is turned back into feet and inches. The leftover decimal is rounded to the nearest fraction you choose, so 0.4 in becomes 3/8 in at 1/8 precision and 13/32 in at 1/32.</p>
+    <h2>Example</h2>
+    <p>5 ft 7 3/8 in + 2 ft 9 3/4 in = 67.375 in + 33.75 in = 101.125 in = 8 ft 5 1/8 in.</p>
+    <table>
+      <thead><tr><th>Fraction</th><th>Decimal inches</th></tr></thead>
+      <tbody>
+        <tr><td>1/16</td><td>0.0625</td></tr>
+        <tr><td>1/8</td><td>0.125</td></tr>
+        <tr><td>1/4</td><td>0.25</td></tr>
+        <tr><td>3/8</td><td>0.375</td></tr>
+        <tr><td>1/2</td><td>0.5</td></tr>
+        <tr><td>5/8</td><td>0.625</td></tr>
+        <tr><td>3/4</td><td>0.75</td></tr>
+        <tr><td>7/8</td><td>0.875</td></tr>
+      </tbody>
+    </table>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { formatFeetInchFraction as fmt, round, type FractionPrecision } from '../../lib/measure.ts';
+  import { bind, lengthOf, numOf, show, val } from '../../lib/dom.ts';
+
+  const form = document.getElementById('ftin') as HTMLFormElement;
+  const lenBox = form.querySelector('[data-show="len"]') as HTMLElement;
+  const numBox = form.querySelector('[data-show="num"]') as HTMLElement;
+  const empty = { ftin: '—', in: '—', ft: '—', cm: '—', m: '—' };
+  bind(form, () => {
+    const op = val(form, 'op');
+    const byNumber = op === '*' || op === '/';
+    lenBox.hidden = byNumber;
+    numBox.hidden = !byNumber;
+    const prec = Number(val(form, 'prec')) as FractionPrecision;
+    const a = lengthOf(form, 'a');
+    const b = byNumber ? numOf(form, 'n') : lengthOf(form, 'b');
+    if (a === null || b === null || Number.isNaN(b)) return show(form, { ...empty, error: 'Check the numbers. Inches can be 4, 4.5 or 4 1/2.' });
+    if (a === undefined || b === undefined) return show(form, { ...empty, error: '' });
+    if (op === '/' && b === 0) return show(form, { ...empty, error: 'Cannot divide by zero.' });
+    const r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b;
+    show(form, { error: '', ftin: fmt(r, prec), in: round(r, 4), ft: round(r / 12, 4), cm: round(r * 2.54, 2), m: round(r * 0.0254, 4) });
+  });
+</script>

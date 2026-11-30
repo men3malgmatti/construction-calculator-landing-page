@@ -1,0 +1,50 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { computeConcrete, computeStairs, computeRafter, computeStuds, computeTriangle, pitchFromRiseRun } from '../src/lib/calc.ts';
+import { formatFeetInchFraction, formatInchFraction, parseInches, toInches } from '../src/lib/measure.ts';
+
+const close = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
+
+test('parse feet and inches', () => {
+  assert.equal(toInches('5', '7 3/8'), 67.375);
+  assert.equal(parseInches('1/2'), 0.5);
+  assert.equal(parseInches('6.5'), 6.5);
+  assert.equal(parseInches('abc'), null);
+});
+
+test('format feet-inch-fraction', () => {
+  assert.equal(formatFeetInchFraction(101.125), '8 ft 5 1/8 in');
+  assert.equal(formatFeetInchFraction(11.99), '1 ft');
+  assert.equal(formatFeetInchFraction(0.4, 8), '3/8 in');
+  assert.equal(formatInchFraction(6.53, 16), '6 1/2 in');
+});
+
+test('page examples: concrete 10x10x4', () => {
+  const r = computeConcrete(120 * 120 * 4)!;
+  close(r.cubicYards, 1.2345679, 1e-6);
+  assert.equal(r.bags60, 75);
+  assert.equal(r.bags80, 56);
+});
+
+test('page examples: stairs 109.5 in rise', () => {
+  const r = computeStairs(109.5)!;
+  assert.equal(r.risers, 16);
+  assert.equal(formatFeetInchFraction(r.riserHeight, 32), '6 27/32 in');
+  assert.equal(r.treads, 15);
+  assert.equal(formatFeetInchFraction(r.totalRun), '13 ft 9 in');
+});
+
+test('page examples: rafter 12 ft run 6/12', () => {
+  const r = computeRafter(144, 6)!;
+  assert.equal(formatFeetInchFraction(r.common), '13 ft 5 in');
+  close(r.rise, 72);
+});
+
+test('page examples: studs and triangle and pitch', () => {
+  assert.equal(computeStuds(144, 16, 1, 0)!.total, 11);
+  close(computeTriangle({ rise: 36, run: 48 })!.diagonal, 60);
+  close(computeTriangle({ run: 48, diagonal: 60 })!.rise, 36);
+  close(computeTriangle({ run: 12, angle: 45 })!.rise, 12);
+  assert.equal(computeTriangle({ rise: 50, diagonal: 40 }), null);
+  close(pitchFromRiseRun(6, 12)!.angle, 26.565051177, 1e-6);
+});

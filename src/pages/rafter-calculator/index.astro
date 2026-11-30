@@ -1,0 +1,51 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import LengthInput from '../../components/LengthInput.astro';
+---
+<CalcPage
+  slug="rafter-calculator"
+  title="Rafter Calculator: Common, Hip and Jack Rafter Length | Xcal"
+  description="Free rafter calculator. Enter run and roof pitch to get common and hip rafter length, total rise, and jack rafter differences at 16 and 24 in OC."
+  h1="Rafter Calculator"
+  intro="Enter the run of the rafter (usually half the building span) and the roof pitch. You get the common rafter length, the hip rafter length for the same run, the total rise, and how much shorter each jack rafter gets at 16 in and 24 in spacing."
+>
+  <form id="rafter">
+    <div class="inputs">
+      <LengthInput name="run" label="Run (half the span)" ft="12" hint="Measured horizontally, to the center of the ridge" />
+      <label class="field"><span>Pitch (rise per 12 in)</span><input name="p" type="text" inputmode="decimal" value="6" /></label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Common rafter</dt><dd data-out="common">—</dd></div>
+      <div><dt>Hip rafter</dt><dd data-out="hip">—</dd></div>
+      <div><dt>Total rise</dt><dd data-out="rise">—</dd></div>
+      <div><dt>Jack difference at 16 in OC</dt><dd data-out="j16">—</dd></div>
+      <div><dt>Jack difference at 24 in OC</dt><dd data-out="j24">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How rafter length is calculated</h2>
+    <p>The total rise is <code>run × pitch ÷ 12</code>. The common rafter length is the diagonal of the run and the rise: <code>√(run² + rise²)</code>. A hip rafter runs at 45° in plan, so its length is <code>√(2 × run² + rise²)</code>.</p>
+    <p>Jack rafters get shorter by the same amount at each spacing: <code>spacing × √(1 + (pitch ÷ 12)²)</code>.</p>
+    <p>These are line lengths, measured to the center of the ridge. They do not include the overhang or a deduction for half the ridge board thickness.</p>
+    <h2>Example</h2>
+    <p>A 24 ft wide building has a 12 ft run. At 6/12 pitch the rise is 6 ft, and the common rafter is √(144 + 36) = 13.42 ft, or 13 ft 5 in to the nearest 1/16.</p>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { computeRafter } from '../../lib/calc.ts';
+  import { formatFeetInchFraction as fmt } from '../../lib/measure.ts';
+  import { bind, lengthOf, numOf, show } from '../../lib/dom.ts';
+
+  const form = document.getElementById('rafter') as HTMLFormElement;
+  const empty = { common: '—', hip: '—', rise: '—', j16: '—', j24: '—' };
+  bind(form, () => {
+    const run = lengthOf(form, 'run'), p = numOf(form, 'p');
+    if (run === null || Number.isNaN(p)) return show(form, { ...empty, error: 'Check the numbers. Inches can be 4, 4.5 or 4 1/2.' });
+    const r = computeRafter(run ?? 0, p ?? 0);
+    if (!r) return show(form, { ...empty, error: '' });
+    show(form, { error: '', common: fmt(r.common), hip: fmt(r.hip), rise: fmt(r.rise), j16: fmt(r.jack16), j24: fmt(r.jack24) });
+  });
+</script>

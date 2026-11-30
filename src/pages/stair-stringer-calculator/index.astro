@@ -1,0 +1,57 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import LengthInput from '../../components/LengthInput.astro';
+---
+<CalcPage
+  slug="stair-stringer-calculator"
+  title="Stair Stringer Calculator: Length, Rise and Run per Step | Xcal"
+  description="Free stair stringer calculator. Enter total rise and run in feet and inches to get stringer length, rise and run per step, and the stringer angle."
+  h1="Stair Stringer Calculator"
+  intro="Enter the total rise and total run of the stair. You get the stringer length to buy and cut, plus the rise and run of each step to mark on the stringer with a framing square."
+>
+  <form id="stringer">
+    <div class="inputs">
+      <LengthInput name="rise" label="Total rise" ft="3" inch="6" />
+      <LengthInput name="run" label="Total run" ft="4" inch="7" hint="Empty: uses 11 in treads" />
+      <label class="field"><span>Target riser height (in)</span><input name="target" type="text" inputmode="decimal" value="7" /><small>Check your local building code for the maximum</small></label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Stringer length</dt><dd data-out="stringer">—</dd></div>
+      <div class="main"><dt>Rise per step</dt><dd data-out="riserH">—</dd></div>
+      <div class="main"><dt>Run per step</dt><dd data-out="treadD">—</dd></div>
+      <div><dt>Risers</dt><dd data-out="risers">—</dd></div>
+      <div><dt>Treads</dt><dd data-out="treads">—</dd></div>
+      <div><dt>Angle</dt><dd data-out="angle">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How the stringer is calculated</h2>
+    <p>The number of risers is the total rise divided by the target riser height, rounded to a whole number. Rise per step is the total rise divided by the risers. Run per step is the total run divided by the treads, which is one less than the risers.</p>
+    <p>The stringer length is the diagonal of the stair: <code>√(total rise² + total run²)</code>. This is the length along the line of the stair. Allow extra board length for the cut at the top and bottom.</p>
+    <h2>Marking the stringer</h2>
+    <p>Set the rise per step on the tongue of a framing square and the run per step on the blade, then step it down the board once per tread. Taking the thickness of a tread off the bottom step is common so that all finished steps come out the same height.</p>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { computeStairs } from '../../lib/calc.ts';
+  import { formatFeetInchFraction as fmt, round } from '../../lib/measure.ts';
+  import { bind, lengthOf, numOf, show } from '../../lib/dom.ts';
+
+  const form = document.getElementById('stringer') as HTMLFormElement;
+  const empty = { stringer: '—', riserH: '—', treadD: '—', risers: '—', treads: '—', angle: '—' };
+  bind(form, () => {
+    const rise = lengthOf(form, 'rise'), run = lengthOf(form, 'run'), target = numOf(form, 'target');
+    if (rise === null || run === null || Number.isNaN(target)) {
+      return show(form, { ...empty, error: 'Check the numbers. Inches can be 4, 4.5 or 4 1/2.' });
+    }
+    const r = computeStairs(rise ?? 0, run ?? undefined, target ?? 7);
+    if (!r) return show(form, { ...empty, error: '' });
+    show(form, {
+      error: '', stringer: fmt(r.stringer), riserH: fmt(r.riserHeight, 32), treadD: fmt(r.treadDepth, 32),
+      risers: String(r.risers), treads: String(r.treads), angle: `${round(r.angle, 1)}°`,
+    });
+  });
+</script>

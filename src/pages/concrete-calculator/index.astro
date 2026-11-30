@@ -1,0 +1,54 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import LengthInput from '../../components/LengthInput.astro';
+---
+<CalcPage
+  slug="concrete-calculator"
+  title="Concrete Calculator: Cubic Yards and Bags for a Slab | Xcal"
+  description="Free concrete calculator. Enter slab length, width and thickness in feet and inches to get cubic yards and the number of 60 lb or 80 lb bags."
+  h1="Concrete Calculator"
+  intro="Enter the length, width and thickness of a slab, pad or footing. You get the volume in cubic yards and cubic feet, and how many 60 lb or 80 lb bags of premix it takes."
+>
+  <form id="concrete">
+    <div class="inputs">
+      <LengthInput name="len" label="Length" ft="10" />
+      <LengthInput name="wid" label="Width" ft="10" />
+      <LengthInput name="thk" label="Thickness" inch="4" />
+      <label class="field"><span>Extra for waste (%)</span><input name="waste" type="text" inputmode="decimal" value="0" /></label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Cubic yards</dt><dd data-out="yd3">—</dd></div>
+      <div><dt>Cubic feet</dt><dd data-out="ft3">—</dd></div>
+      <div><dt>60 lb bags</dt><dd data-out="b60">—</dd></div>
+      <div><dt>80 lb bags</dt><dd data-out="b80">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How the concrete calculation works</h2>
+    <p>Volume is <code>length × width × thickness</code>. With all three in inches, divide by 1,728 to get cubic feet, then by 27 to get cubic yards.</p>
+    <p>Bag counts use the yield of each bag: 0.45 cubic feet for a 60 lb bag and 0.6 cubic feet for an 80 lb bag. The count is rounded up to a whole bag. The waste percentage, if you enter one, is added to the volume before the bags are counted.</p>
+    <h2>Example</h2>
+    <p>A 10 ft × 10 ft slab, 4 in thick: 120 × 120 × 4 = 57,600 cubic inches = 33.33 cubic feet = 1.23 cubic yards. That is 75 bags of 60 lb or 56 bags of 80 lb.</p>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { computeConcrete } from '../../lib/calc.ts';
+  import { round } from '../../lib/measure.ts';
+  import { bind, lengthOf, numOf, show } from '../../lib/dom.ts';
+
+  const form = document.getElementById('concrete') as HTMLFormElement;
+  bind(form, () => {
+    const l = lengthOf(form, 'len'), w = lengthOf(form, 'wid'), t = lengthOf(form, 'thk');
+    const waste = numOf(form, 'waste') ?? 0;
+    const empty = { yd3: '—', ft3: '—', b60: '—', b80: '—' };
+    if (l === null || w === null || t === null || Number.isNaN(waste)) {
+      return show(form, { ...empty, error: 'Check the numbers. Inches can be 4, 4.5 or 4 1/2.' });
+    }
+    const r = computeConcrete((l ?? 0) * (w ?? 0) * (t ?? 0) * (1 + Math.max(0, waste) / 100));
+    if (!r) return show(form, { ...empty, error: '' });
+    show(form, { error: '', yd3: round(r.cubicYards), ft3: round(r.cubicFeet), b60: String(r.bags60), b80: String(r.bags80) });
+  });
+</script>
