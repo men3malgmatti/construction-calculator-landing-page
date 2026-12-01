@@ -3,24 +3,16 @@ import Base from '../layouts/Base.astro';
 import AppStoreButton from '../components/AppStoreButton.astro';
 import { SITE_URL, APP_STORE_URL, CALCULATORS } from '../lib/site.ts';
 
-const shots = [
-  ['store-feet-inches.webp', 'Calculate in feet and inches'],
-  ['store-units.webp', 'Use any unit'],
-  ['store-convert.webp', 'Convert in one tap'],
-  ['store-roof-stairs.webp', 'Solve roofs and stairs'],
-  ['store-concrete.webp', 'Estimate materials'],
+const features = [
+  ['feature-feet-inches.webp', 'Type it the way you read the tape', 'Enter 5 ft 3 1/2 in + 6 ft 7 in exactly as you measured it. Xcal answers 11 ft 10 1/2 in. No decimals, no converting back.'],
+  ['feature-units.webp', 'Mix units in one line', 'Add feet, meters and yards together. 5 ft 3 1/2 in + 3 m + 5 yd comes out as 30 ft 1 5/8 in.'],
+  ['feature-convert.webp', 'Convert with one tap', 'Tap a unit to see the same result in it: ft, in, ft-in, yd, m, cm or mm. Weight units and board feet are there too.'],
+  ['feature-roof.webp', 'Roofs and rafters', 'Enter the run and rise. A 10 ft run with a 5 ft rise gives an 11 ft 2 1/8 in common rafter and a 15 ft hip rafter, plus jack rafter lengths.'],
+  ['feature-concrete.webp', 'Concrete and materials', 'Enter the volume, pick 60 or 80 lb bags, and get the bag count. Drywall and stud counts work the same way.'],
 ];
 
-const tools = [
-  ['Feet-inch-fraction keypad', 'Add, subtract, multiply and divide lengths as you read them off the tape.'],
-  ['Stairs and stringers', 'Risers, treads, riser height, tread depth and stringer length.'],
-  ['Roof, pitch and rafters', 'Pitch, angle, common and hip rafters, and jack rafter lengths.'],
-  ['Right triangle', 'Missing side or angle from any two values.'],
-  ['Arc, circle and polygon', 'Lengths, areas and angles for curved and multi-sided layouts.'],
-  ['On-center layout', 'Spacing marks along a wall or deck.'],
-  ['Concrete, drywall and studs', 'Cubic yards and bags, sheet counts and stud counts.'],
-  ['Saved history', 'Each tool keeps your entries, and the tape saves past calculations.'],
-];
+const toolNames = ['Circle', 'On-center layout', 'Arc', 'Polygon', 'Stairs', 'Roof', 'Concrete', 'Drywall', 'Studs', 'Right triangle', 'Pitch', 'Angle'];
+
 
 const faq = [
   ['Is Xcal free?', 'Xcal is free to download, and the feet-inch-fraction calculator is free to use with no limit. The construction tools, like stairs, roof and concrete, are part of the paid plan.'],
@@ -60,8 +52,8 @@ const jsonLd = [
     <div class="wrap hero-grid">
       <div>
         <span class="eyebrow">Construction calculator for iPhone</span>
-        <h1>Jobsite math in <em>feet, inches and fractions</em></h1>
-        <p class="lead">Type 5 ft 3 1/2 in + 6 ft 7 in and get 11 ft 10 1/2 in. No converting to decimals and back. Then work out stairs, rafters, roof pitch, concrete and studs from the same app.</p>
+        <h1>Never do construction math <em>in your head</em> again</h1>
+        <p class="lead">Type feet, inches and fractions straight off the tape. Get the answer in feet and inches, meters or any unit you need. Stairs, rafters, concrete and studs are built in.</p>
         <div class="btn-row">
           <AppStoreButton placement="home-hero" />
           <a class="btn btn-ghost" href="#calculators">Try a free calculator ▶</a>
@@ -81,19 +73,29 @@ const jsonLd = [
     </div>
   </div>
 
-  <section class="section">
+  <section class="section" id="features">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">See it in action</span>
-        <h2>One app for the numbers on the job</h2>
-        <p>The same screens you get on the App Store.</p>
+        <h2>Write the math the way you think it</h2>
       </div>
-      <div class="shots">
-        {shots.map(([file, caption]) => (
-          <figure>
-            <img src={`/assets/${file}`} alt={`Xcal screenshot: ${caption}`} width="560" height="1212" loading="lazy" />
-          </figure>
+      <div class="features">
+        {features.map(([file, title, text], i) => (
+          <div class:list={['feature', { flip: i % 2 === 1 }]}>
+            <div class="feature-media">
+              <img src={`/assets/${file}`} alt={`Xcal screen: ${title}`} width="640" height="1096" loading="lazy" />
+            </div>
+            <div class="feature-text">
+              <span class="feature-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          </div>
         ))}
+      </div>
+      <div class="all-tools">
+        <strong>All tools in the app</strong>
+        <ul>{toolNames.map((t) => <li>{t}</li>)}</ul>
       </div>
     </div>
   </section>
@@ -128,28 +130,11 @@ const jsonLd = [
     </div>
   </section>
 
-  <section class="section section-soft">
-    <div class="wrap split">
-      <div class="split-media">
-        <img src="/assets/app-calculator.webp" alt="Xcal calculator screen with feet, inch and fraction keys and tool buttons" width="520" height="1133" loading="lazy" />
-      </div>
-      <div>
-        <div class="section-head">
-          <span class="eyebrow">What is in the app</span>
-          <h2>Every tool sits one tap from the keypad</h2>
-        </div>
-        <ul class="feature-list">
-          {tools.map(([name, text]) => <li><strong>{name}</strong><span>{text}</span></li>)}
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="faq">
+  <section class="section section-soft" id="faq">
     <div class="wrap">
       <div class="section-head center">
         <span class="eyebrow">FAQ</span>
-        <h2>Questions</h2>
+        <h2>Questions about Xcal</h2>
       </div>
       <div class="faq">
         {faq.map(([q, a]) => (
