@@ -1,0 +1,59 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import LengthInput from '../../components/LengthInput.astro';
+---
+<CalcPage
+  slug="stair-calculator"
+  title="Stair Calculator: Risers, Treads and Rise and Run | Xcal"
+  description="Free stair calculator in feet and inches. Enter the total rise to get the number of risers and treads, riser height, tread depth, total run and stair angle."
+  h1="Stair Calculator"
+  intro="Enter the total rise, from finished floor to finished floor. Add the total run if it is fixed. You get the number of steps, the riser height and tread depth in inches and fractions, and the stair angle."
+>
+  <form id="stairs">
+    <div class="inputs">
+      <LengthInput name="rise" label="Total rise" ft="9" inch="1 1/2" />
+      <LengthInput name="run" label="Total run (optional)" hint="Empty: uses 11 in treads" />
+      <label class="field"><span>Target riser height (in)</span><input name="target" type="text" inputmode="decimal" value="7" /><small>Check your local building code for the maximum</small></label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Risers</dt><dd data-out="risers">—</dd></div>
+      <div class="main"><dt>Riser height</dt><dd data-out="riserH">—</dd></div>
+      <div><dt>Treads</dt><dd data-out="treads">—</dd></div>
+      <div><dt>Tread depth</dt><dd data-out="treadD">—</dd></div>
+      <div><dt>Total run</dt><dd data-out="totalRun">—</dd></div>
+      <div><dt>Stringer length</dt><dd data-out="stringer">—</dd></div>
+      <div><dt>Angle</dt><dd data-out="angle">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How the stair calculation works</h2>
+    <p>The number of risers is the total rise divided by the target riser height, rounded to the nearest whole number. The actual riser height is the total rise divided by that number, so every step is the same height.</p>
+    <p>A straight stair has one less tread than risers, because the top floor is the last step. If you enter a total run, the tread depth is the run divided by the number of treads. If you leave it empty, 11 in treads are used and the total run is calculated from them.</p>
+    <p>The stringer length is the diagonal of the total rise and total run, and the angle is <code>atan(rise ÷ run)</code>.</p>
+    <h2>Example</h2>
+    <p>Total rise 9 ft 1 1/2 in (109.5 in) with a 7 in target: 109.5 ÷ 7 = 15.6, rounded to 16 risers of 6 27/32 in. That gives 15 treads of 11 in and a total run of 13 ft 9 in.</p>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { computeStairs } from '../../lib/calc.ts';
+  import { formatFeetInchFraction as fmt, round } from '../../lib/measure.ts';
+  import { bind, lengthOf, numOf, show } from '../../lib/dom.ts';
+
+  const form = document.getElementById('stairs') as HTMLFormElement;
+  const empty = { risers: '—', riserH: '—', treads: '—', treadD: '—', totalRun: '—', stringer: '—', angle: '—' };
+  bind(form, () => {
+    const rise = lengthOf(form, 'rise'), run = lengthOf(form, 'run'), target = numOf(form, 'target');
+    if (rise === null || run === null || Number.isNaN(target)) {
+      return show(form, { ...empty, error: 'Check the numbers. Inches can be 4, 4.5 or 4 1/2.' });
+    }
+    const r = computeStairs(rise ?? 0, run ?? undefined, target ?? 7);
+    if (!r) return show(form, { ...empty, error: '' });
+    show(form, {
+      error: '', risers: String(r.risers), riserH: fmt(r.riserHeight, 32), treads: String(r.treads),
+      treadD: fmt(r.treadDepth, 32), totalRun: fmt(r.totalRun), stringer: fmt(r.stringer), angle: `${round(r.angle, 1)}°`,
+    });
+  });
+</script>

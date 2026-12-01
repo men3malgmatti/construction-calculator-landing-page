@@ -1,0 +1,24 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  ft?: string;
+  inch?: string;
+  hint?: string;
+}
+const { name, label, ft = '', inch = '', hint } = Astro.props;
+---
+<fieldset class="length">
+  <legend>{label}</legend>
+  <div class="length-row">
+    <label>
+      <input name={`${name}-ft`} type="text" inputmode="decimal" value={ft} placeholder="0" aria-label={`${label} feet`} />
+      <span>ft</span>
+    </label>
+    <label>
+      <input name={`${name}-in`} type="text" inputmode="text" value={inch} placeholder="0" aria-label={`${label} inches`} />
+      <span>in</span>
+    </label>
+  </div>
+  {hint && <small>{hint}</small>}
+</fieldset>

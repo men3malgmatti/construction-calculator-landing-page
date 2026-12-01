@@ -1,28 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Terms of Service">
-  <meta name="theme-color" content="#F97316">
-  <title>Terms of Service - Construction Calculator</title>
-  <link rel="stylesheet" href="index.css">
-</head>
-<body>
-  <header class="header">
-    <div class="container">
-      <div class="header-content">
-        <a href="index.html" class="header-link">
-          <img id="logo" src="" alt="App Logo" class="logo">
-          <h1 id="app-name" class="app-name">Construction Calculator</h1>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <main class="main">
-    <div class="container">
-      <article class="legal-content">
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Terms of Service | Xcal" description="Terms of Service for the Construction Calculator: Xcal app.">
+  <article class="wrap narrow legal">
         <h1 class="legal-title">Terms & Conditions</h1>
         <p class="legal-last-updated">Last Updated: <span id="last-updated">May 12, 2026</span></p>
 
@@ -170,25 +150,4 @@
           </p>
         </section>
       </article>
-    </div>
-  </main>
-
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
-        <p class="footer-text">&copy; 2026 <span id="footer-app-name">Construction Calculator</span>. All rights reserved.</p>
-        <nav class="footer-links">
-          <a id="contact-link" href="mailto:monem.dakheel@gmail.com" class="footer-link">Contact Us</a>
-          <span class="footer-separator">|</span>
-          <a id="terms-link" href="terms.html" class="footer-link">Terms of Service</a>
-          <span class="footer-separator">|</span>
-          <a id="privacy-link" href="privacy.html" class="footer-link">Privacy Policy</a>
-        </nav>
-      </div>
-    </div>
-  </footer>
-
-  <script src="config.js"></script>
-  <script src="index.js"></script>
-</body>
-</html>
+</Base>

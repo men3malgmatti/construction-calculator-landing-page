@@ -1,0 +1,61 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import LengthInput from '../../components/LengthInput.astro';
+---
+<CalcPage
+  slug="right-triangle-calculator"
+  title="Right Triangle Calculator in Feet and Inches | Xcal"
+  description="Free right triangle calculator for construction. Enter any two of rise, run, diagonal or angle in feet, inches and fractions to get the missing sides and angle."
+  h1="Right Triangle Calculator"
+  intro="Fill in any two values: two sides, or one side and the angle. The calculator finds the missing sides, the angle and the pitch. Leave the rest empty."
+>
+  <form id="triangle">
+    <div class="inputs">
+      <LengthInput name="rise" label="Rise (vertical side)" ft="3" />
+      <LengthInput name="run" label="Run (horizontal side)" ft="4" />
+      <LengthInput name="diag" label="Diagonal (hypotenuse)" />
+      <label class="field"><span>Angle (degrees)</span><input name="angle" type="text" inputmode="decimal" placeholder="between run and diagonal" /></label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div><dt>Rise</dt><dd data-out="rise">—</dd></div>
+      <div><dt>Run</dt><dd data-out="run">—</dd></div>
+      <div class="main"><dt>Diagonal</dt><dd data-out="diag">—</dd></div>
+      <div><dt>Angle</dt><dd data-out="angle">—</dd></div>
+      <div><dt>Pitch</dt><dd data-out="pitch">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How it works</h2>
+    <p>A right triangle follows the Pythagorean theorem: <code>diagonal² = rise² + run²</code>. With two sides known, the third side is the square root of the sum (or the difference) of the squares.</p>
+    <p>The angle is measured between the run and the diagonal: <code>angle = atan(rise ÷ run)</code>. With one side and the angle, the other sides come from sine, cosine and tangent. Pitch is the rise per 12 inches of run.</p>
+    <h2>Example: checking a corner for square</h2>
+    <p>Measure 3 ft along one wall and 4 ft along the other. If the corner is square, the diagonal between the two marks is exactly 5 ft. For a bigger check, use 6, 8 and 10 ft.</p>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { computeTriangle } from '../../lib/calc.ts';
+  import { formatFeetInchFraction as fmt, round } from '../../lib/measure.ts';
+  import { bind, lengthOf, numOf, show } from '../../lib/dom.ts';
+
+  const form = document.getElementById('triangle') as HTMLFormElement;
+  const empty = { rise: '—', run: '—', diag: '—', angle: '—', pitch: '—' };
+  bind(form, () => {
+    const rise = lengthOf(form, 'rise'), run = lengthOf(form, 'run'), diagonal = lengthOf(form, 'diag');
+    const angle = numOf(form, 'angle');
+    if (rise === null || run === null || diagonal === null || Number.isNaN(angle)) {
+      return show(form, { ...empty, error: 'Check the numbers. Inches can be 4, 4.5 or 4 1/2.' });
+    }
+    const filled = [rise, run, diagonal].filter((v) => v !== undefined && v > 0).length + (angle !== undefined ? 1 : 0);
+    if (filled > 2) return show(form, { ...empty, error: 'Fill in only two values and leave the others empty.' });
+    const r = computeTriangle({ rise: rise ?? undefined, run: run ?? undefined, diagonal: diagonal ?? undefined, angle });
+    if (!r) return show(form, { ...empty, error: filled === 2 ? 'These values do not form a right triangle. The diagonal must be the longest side.' : '' });
+    show(form, {
+      error: '',
+      rise: fmt(r.rise), run: fmt(r.run), diag: fmt(r.diagonal),
+      angle: `${round(r.angle)}°`, pitch: r.pitch === null ? '—' : `${round(r.pitch)}/12`,
+    });
+  });
+</script>

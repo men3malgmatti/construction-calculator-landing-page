@@ -1,0 +1,82 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+---
+<CalcPage
+  slug="inch-fraction-calculator"
+  title="Inch Fraction Calculator: Decimal to Fraction of an Inch | Xcal"
+  description="Free inch fraction calculator. Convert decimal inches to the nearest 1/8, 1/16, 1/32 or 1/64 inch, or a fraction to decimal inches and millimeters."
+  h1="Inch Fraction Calculator"
+  intro="Type a measurement in decimal inches, a fraction, or a mix like 3 5/8. You get the nearest tape-measure fraction at the precision you pick, the decimal value, and millimeters."
+>
+  <form id="frac">
+    <div class="inputs">
+      <label class="field"><span>Inches</span><input name="v" type="text" inputmode="text" value="6.53" /><small>Examples: 6.53, 3 5/8, 11/16</small></label>
+      <label class="field"><span>Round to</span>
+        <select name="prec">
+          <option value="2">1/2 in</option>
+          <option value="4">1/4 in</option>
+          <option value="8">1/8 in</option>
+          <option value="16" selected>1/16 in</option>
+          <option value="32">1/32 in</option>
+          <option value="64">1/64 in</option>
+        </select>
+      </label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Nearest fraction</dt><dd data-out="frac">—</dd></div>
+      <div><dt>Decimal inches</dt><dd data-out="dec">—</dd></div>
+      <div><dt>Rounding difference</dt><dd data-out="diff">—</dd></div>
+      <div><dt>Millimeters</dt><dd data-out="mm">—</dd></div>
+      <div><dt>Feet and inches</dt><dd data-out="ftin">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How it works</h2>
+    <p>The decimal part of the inches is multiplied by the fraction size and rounded to a whole number. At 1/16, 0.53 × 16 = 8.48, which rounds to 8, so 6.53 in reads as 6 8/16 in, reduced to 6 1/2 in. The rounding difference shows how far the fraction is from the exact value.</p>
+    <p>Fractions are converted the other way by dividing: 5/8 = 0.625 in. One inch is 25.4 mm.</p>
+    <h2>Sixteenths of an inch</h2>
+    <table>
+      <thead><tr><th>Fraction</th><th>Decimal</th><th>mm</th></tr></thead>
+      <tbody>
+        <tr><td>1/16</td><td>0.0625</td><td>1.59</td></tr>
+        <tr><td>1/8</td><td>0.125</td><td>3.18</td></tr>
+        <tr><td>3/16</td><td>0.1875</td><td>4.76</td></tr>
+        <tr><td>1/4</td><td>0.25</td><td>6.35</td></tr>
+        <tr><td>5/16</td><td>0.3125</td><td>7.94</td></tr>
+        <tr><td>3/8</td><td>0.375</td><td>9.53</td></tr>
+        <tr><td>7/16</td><td>0.4375</td><td>11.11</td></tr>
+        <tr><td>1/2</td><td>0.5</td><td>12.7</td></tr>
+        <tr><td>9/16</td><td>0.5625</td><td>14.29</td></tr>
+        <tr><td>5/8</td><td>0.625</td><td>15.88</td></tr>
+        <tr><td>11/16</td><td>0.6875</td><td>17.46</td></tr>
+        <tr><td>3/4</td><td>0.75</td><td>19.05</td></tr>
+        <tr><td>13/16</td><td>0.8125</td><td>20.64</td></tr>
+        <tr><td>7/8</td><td>0.875</td><td>22.23</td></tr>
+        <tr><td>15/16</td><td>0.9375</td><td>23.81</td></tr>
+      </tbody>
+    </table>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { parseInches, formatInchFraction, formatFeetInchFraction, round, type FractionPrecision } from '../../lib/measure.ts';
+  import { bind, show, val } from '../../lib/dom.ts';
+
+  const form = document.getElementById('frac') as HTMLFormElement;
+  const empty = { frac: '—', dec: '—', diff: '—', mm: '—', ftin: '—' };
+  bind(form, () => {
+    const raw = val(form, 'v');
+    if (raw === '') return show(form, { ...empty, error: '' });
+    const v = parseInches(raw);
+    if (v === null) return show(form, { ...empty, error: 'Type inches like 6.53, 3 5/8 or 11/16.' });
+    const prec = Number(val(form, 'prec')) as FractionPrecision;
+    const rounded = Math.round(v * prec) / prec;
+    const diff = rounded - v;
+    show(form, {
+      error: '', frac: formatInchFraction(v, prec), dec: round(v, 4),
+      diff: `${diff >= 0 ? '+' : '−'}${round(Math.abs(diff), 4)} in`, mm: round(v * 25.4, 2), ftin: formatFeetInchFraction(v, prec),
+    });
+  });
+</script>
