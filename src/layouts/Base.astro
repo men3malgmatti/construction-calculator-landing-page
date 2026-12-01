@@ -55,11 +55,29 @@ const ogImage = `${SITE_URL}/assets/og.jpg`;
           <span>Xcal</span>
         </a>
         <nav class="nav" aria-label="Main">
-          <a href="/#calculators">Calculators</a>
+          <a href="/#features">Features</a>
+          <a href="/#tools">Tools</a>
+          <details class="dd">
+            <summary>Free calculators</summary>
+            <div class="dd-menu">
+              {CALCULATORS.map((c) => <a href={`/${c.slug}/`}>{c.name}</a>)}
+            </div>
+          </details>
           <a href="/#how">How it works</a>
           <a href="/#faq">FAQ</a>
         </nav>
         <AppStoreButton placement="header" label="Get the app" small />
+        <details class="mnav">
+          <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary>
+          <nav class="mnav-panel" aria-label="Menu">
+            <a href="/#features">Features</a>
+            <a href="/#tools">Tools</a>
+            <a href="/#how">How it works</a>
+            <a href="/#faq">FAQ</a>
+            <p>Free calculators</p>
+            {CALCULATORS.map((c) => <a href={`/${c.slug}/`}>{c.name}</a>)}
+          </nav>
+        </details>
       </div>
     </header>
     <main>
@@ -91,5 +109,12 @@ const ogImage = `${SITE_URL}/assets/og.jpg`;
         <p class="footer-legal">© 2026 Xcal</p>
       </div>
     </footer>
+    <script is:inline>
+      document.addEventListener('click', function (e) {
+        document.querySelectorAll('.site-header details[open]').forEach(function (d) {
+          if (!d.contains(e.target) || e.target.closest('a')) d.removeAttribute('open');
+        });
+      });
+    </script>
   </body>
 </html>
