@@ -11,7 +11,26 @@ const features = [
   ['feature-concrete.webp', 'Concrete and materials', 'Enter the volume, pick 60 or 80 lb bags, and get the bag count. Drywall and stud counts work the same way.'],
 ];
 
-const toolNames = ['Circle', 'On-center layout', 'Arc', 'Polygon', 'Stairs', 'Roof', 'Concrete', 'Drywall', 'Studs', 'Right triangle', 'Pitch', 'Angle'];
+// icon: SVG path(s) drawn on a 24x24 grid; slug: free calculator page, if there is one
+const toolGroups = [
+  { name: 'Framing', tools: [
+    { name: 'Stairs', text: 'Risers, treads, riser height and stringer length', slug: 'stair-calculator', icon: 'M3 20h4v-4h4v-4h4V8h4V4h2' },
+    { name: 'Roof', text: 'Common, hip and jack rafter lengths', slug: 'rafter-calculator', icon: 'M3 12 12 4l9 8M5 10v10h14V10' },
+    { name: 'Pitch and angle', text: 'Pitch, angle and slope from rise and run', slug: 'roof-pitch-calculator', icon: 'M3 20h18M3 20 19 8M9 20a6 6 0 0 0-1-3.5' },
+    { name: 'Right triangle', text: 'Missing side or angle from any two values', slug: 'right-triangle-calculator', icon: 'M4 20h16V6z' },
+  ] },
+  { name: 'Layout', tools: [
+    { name: 'On-center', text: 'Spacing marks along a wall or deck', icon: 'M3 12h18M6 8v8M12 8v8M18 8v8' },
+    { name: 'Arc', text: 'Lengths and angles for curved layouts', icon: 'M4 18a8 8 0 0 1 16 0M4 18h16' },
+    { name: 'Circle', text: 'Lengths and areas for round layouts', icon: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16zM12 12h8' },
+    { name: 'Polygon', text: 'Sides and angles for multi-sided layouts', icon: 'M12 3l8 5v8l-8 5-8-5V8z' },
+  ] },
+  { name: 'Materials', tools: [
+    { name: 'Concrete', text: 'Cubic yards and 60 or 80 lb bags', slug: 'concrete-calculator', icon: 'M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10' },
+    { name: 'Drywall', text: 'Sheet counts for walls and ceilings', icon: 'M3 4h11v16H3zM9 4h12v16H14' },
+    { name: 'Studs', text: 'Stud count at 12, 16 or 24 in on center', slug: 'stud-calculator', icon: 'M3 3h18M3 21h18M6 3v18M12 3v18M18 3v18' },
+  ] },
+];
 
 
 const faq = [
@@ -52,7 +71,7 @@ const jsonLd = [
     <div class="wrap hero-grid">
       <div>
         <span class="eyebrow">Construction calculator for iPhone</span>
-        <h1>Never do construction math <em>in your head</em> again</h1>
+        <h1>Never waste time on <em>construction math</em> again</h1>
         <p class="lead">Type feet, inches and fractions straight off the tape. Get the answer in feet and inches, meters or any unit you need. Stairs, rafters, concrete and studs are built in.</p>
         <div class="btn-row">
           <AppStoreButton placement="home-hero" />
@@ -93,9 +112,24 @@ const jsonLd = [
           </div>
         ))}
       </div>
-      <div class="all-tools">
-        <strong>All tools in the app</strong>
-        <ul>{toolNames.map((t) => <li>{t}</li>)}</ul>
+      <div class="tools">
+        <h3 class="tools-title">Every tool in the app</h3>
+        {toolGroups.map((g) => (
+          <div class="tool-group">
+            <h4>{g.name}</h4>
+            <ul>
+              {g.tools.map((t) => {
+                const body = (
+                  <>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>
+                    <span><strong>{t.name}</strong><small>{t.text}</small>{t.slug && <em>Try it free →</em>}</span>
+                  </>
+                );
+                return <li>{t.slug ? <a href={`/${t.slug}/`}>{body}</a> : <div>{body}</div>}</li>;
+              })}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   </section>
