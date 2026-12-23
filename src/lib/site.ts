@@ -10,6 +10,7 @@ export const CALCULATORS = [
   { slug: 'right-triangle-calculator', name: 'Right Triangle Calculator', short: 'Rise, run, diagonal and angle from any two values' },
   { slug: 'stair-calculator', name: 'Stair Calculator', short: 'Risers, treads, riser height and tread depth' },
   { slug: 'feet-and-inches-calculator', name: 'Feet and Inches Calculator', short: 'Add, subtract, multiply and divide feet, inches and fractions' },
+  { slug: 'board-foot-calculator', name: 'Board Foot Calculator', short: 'Board feet and lumber cost from thickness, width and length' },
   { slug: 'roof-pitch-calculator', name: 'Roof Pitch Calculator', short: 'Pitch, angle and slope from rise and run' },
   { slug: 'stair-stringer-calculator', name: 'Stair Stringer Calculator', short: 'Stringer length, rise and run per step, and angle' },
   { slug: 'rafter-calculator', name: 'Rafter Calculator', short: 'Common, hip and jack rafter lengths from run and pitch' },

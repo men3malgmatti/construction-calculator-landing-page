@@ -4,8 +4,8 @@ import LengthInput from '../../components/LengthInput.astro';
 ---
 <CalcPage
   slug="stud-calculator"
-  title="Stud Calculator: How Many Studs for a Wall | Xcal"
-  description="Free stud calculator. Enter wall length in feet and inches and stud spacing to get the number of studs, including corners and T-intersections."
+  title="Stud Calculator: Wall Framing Stud Count | Xcal"
+  description="Free stud and wall framing calculator. Enter wall length and stud spacing to get the number of studs, including corners and T-intersections."
   h1="Stud Calculator"
   intro="Enter the length of the wall and the stud spacing. Add the number of corners and T-intersections (where another wall ties in). You get the number of studs for the wall."
 >
@@ -34,6 +34,8 @@ import LengthInput from '../../components/LengthInput.astro';
     <h2>How the stud count works</h2>
     <p>Wall studs = <code>wall length ÷ spacing</code>, rounded up, plus 1 for the stud at the far end. Each corner and each T-intersection adds one stud to back the wall that meets it.</p>
     <p>The count does not include extra studs for door and window openings (king and jack studs), top and bottom plates, or blocking.</p>
+    <h2>Using it as a framing calculator</h2>
+    <p>Run it once for each wall you are framing and add up the totals. Count a corner or T-intersection on only one of the walls that meet there, so it is not added twice.</p>
     <h2>Example</h2>
     <p>A 12 ft wall at 16 in on center: 144 ÷ 16 = 9, plus 1 = 10 studs. With one corner it is 11.</p>
   </Fragment>

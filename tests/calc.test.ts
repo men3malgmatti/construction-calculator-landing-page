@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeConcrete, computeStairs, computeRafter, computeStuds, computeTriangle, pitchFromRiseRun } from '../src/lib/calc.ts';
+import {
+  computeBoardFeet, computeConcrete, computeStairs, computeRafter, computeStuds, computeTriangle, pitchFromRiseRun } from '../src/lib/calc.ts';
 import { formatFeetInchFraction, formatInchFraction, parseInches, toInches } from '../src/lib/measure.ts';
 
 const close = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
@@ -47,4 +48,12 @@ test('page examples: studs and triangle and pitch', () => {
   close(computeTriangle({ run: 12, angle: 45 })!.rise, 12);
   assert.equal(computeTriangle({ rise: 50, diagonal: 40 }), null);
   close(pitchFromRiseRun(6, 12)!.angle, 26.565051177, 1e-6);
+});
+
+test('page examples: board feet', () => {
+  assert.equal(computeBoardFeet(2, 6, 120)!.perPiece, 10);
+  assert.equal(computeBoardFeet(2, 6, 120, 12)!.total, 120);
+  close(computeBoardFeet(2, 4, 96)!.perPiece, 5.3333333, 1e-6);
+  assert.equal(computeBoardFeet(1, 12, 12)!.perPiece, 1);
+  assert.equal(computeBoardFeet(0, 6, 120), null);
 });

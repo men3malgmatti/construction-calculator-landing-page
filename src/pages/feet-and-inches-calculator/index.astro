@@ -5,7 +5,7 @@ import LengthInput from '../../components/LengthInput.astro';
 <CalcPage
   slug="feet-and-inches-calculator"
   title="Feet and Inches Calculator with Fractions | Xcal"
-  description="Free feet and inches calculator. Add and subtract measurements in feet, inches and fractions, or multiply and divide them by a number. Results to 1/16 inch."
+  description="Free feet and inches calculator. Add and subtract measurements in feet, inches and fractions, or multiply and divide by a number. Works for architectural dimensions."
   h1="Feet and Inches Calculator"
   intro="Add or subtract two measurements, or multiply and divide one by a number. Type inches as 6, 6.5 or 6 1/2. The answer comes back in feet, inches and fractions, and in decimal feet, inches and metric."
 >
@@ -46,6 +46,9 @@ import LengthInput from '../../components/LengthInput.astro';
     <p>Both measurements are turned into inches (feet × 12 + inches + fraction), the math is done on inches, and the result is turned back into feet and inches. The leftover decimal is rounded to the nearest fraction you choose, so 0.4 in becomes 3/8 in at 1/8 precision and 13/32 in at 1/32.</p>
     <h2>Example</h2>
     <p>5 ft 7 3/8 in + 2 ft 9 3/4 in = 67.375 in + 33.75 in = 101.125 in = 8 ft 5 1/8 in.</p>
+    <h2>Use it as an architectural calculator</h2>
+    <p>Architectural drawings give dimensions in feet, inches and fractions, such as 12'-6 1/2". Put the 12 in the feet box and 6 1/2 in the inches box, then add or subtract the next dimension to check an overall length. This page works with full-size dimensions. It does not convert drawing scales such as 1/4" = 1'-0".</p>
+    <h2>Inch fractions as decimals</h2>
     <table>
       <thead><tr><th>Fraction</th><th>Decimal inches</th></tr></thead>
       <tbody>
