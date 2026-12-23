@@ -1,0 +1,78 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import LengthInput from '../../components/LengthInput.astro';
+import { computeBoardFeet } from '../../lib/calc.ts';
+import { round } from '../../lib/measure.ts';
+
+const lengths = [8, 10, 12, 16];
+const sizes = [[1, 4], [1, 6], [1, 8], [1, 12], [2, 4], [2, 6], [2, 8], [2, 10], [2, 12], [4, 4], [6, 6]];
+const table = sizes.map(([t, w]) => ({
+  name: `${t}x${w}`,
+  cells: lengths.map((ft) => round(computeBoardFeet(t, w, ft * 12)!.perPiece, 2)),
+}));
+---
+<CalcPage
+  slug="board-foot-calculator"
+  title="Board Foot Calculator: Lumber Volume and Cost | Xcal"
+  description="Free board foot calculator. Enter thickness, width, length and number of boards to get total board feet, board feet per piece and lumber cost."
+  h1="Board Foot Calculator"
+  intro="Enter the thickness, width and length of the board and how many you have. Add a price per board foot to get the cost. Type inches as 2, 1.5 or 1 1/2."
+>
+  <form id="bdft">
+    <div class="inputs">
+      <label class="field"><span>Thickness (in)</span><input name="thick" type="text" inputmode="text" value="2" /></label>
+      <label class="field"><span>Width (in)</span><input name="width" type="text" inputmode="text" value="6" /></label>
+      <LengthInput name="len" label="Length" ft="10" />
+      <label class="field"><span>Number of boards</span><input name="qty" type="text" inputmode="numeric" value="12" /></label>
+      <label class="field"><span>Price per board foot ($, optional)</span><input name="price" type="text" inputmode="decimal" placeholder="0.00" /></label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Total board feet</dt><dd data-out="total">—</dd></div>
+      <div><dt>Board feet per piece</dt><dd data-out="each">—</dd></div>
+      <div><dt>Cost</dt><dd data-out="cost">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How to calculate board feet</h2>
+    <p>Board feet = <code>thickness (in) × width (in) × length (ft) ÷ 12</code>. Multiply by the number of boards for the total. One board foot is 144 cubic inches, the volume of a board 1 in thick, 12 in wide and 12 in long.</p>
+    <h2>Example</h2>
+    <p>A 2x6 that is 10 ft long: 2 × 6 × 10 ÷ 12 = 10 board feet. Twelve of them are 120 board feet.</p>
+    <h2>Board feet in common lumber sizes</h2>
+    <p>Per piece, using the nominal size (the size in the name, such as 2x4).</p>
+    <table>
+      <thead><tr><th>Size</th>{lengths.map((ft) => <th>{ft} ft</th>)}</tr></thead>
+      <tbody>
+        {table.map((r) => <tr><td>{r.name}</td>{r.cells.map((c) => <td>{c}</td>)}</tr>)}
+      </tbody>
+    </table>
+    <h2>Nominal or actual size?</h2>
+    <p>Framing lumber is normally counted by its nominal size, so a 2x4 is figured as 2 in by 4 in even though it measures 1 1/2 in by 3 1/2 in. Hardwood thickness is often given in quarters of an inch: 4/4 is 1 in and 8/4 is 2 in. If you are not sure how your supplier counts, ask before you order.</p>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { computeBoardFeet } from '../../lib/calc.ts';
+  import { parseInches, round } from '../../lib/measure.ts';
+  import { bind, lengthOf, numOf, show, val } from '../../lib/dom.ts';
+
+  const form = document.getElementById('bdft') as HTMLFormElement;
+  const empty = { total: '—', each: '—', cost: '—' };
+  bind(form, () => {
+    const thick = parseInches(val(form, 'thick'));
+    const width = parseInches(val(form, 'width'));
+    const len = lengthOf(form, 'len');
+    const qty = numOf(form, 'qty') ?? 1;
+    const price = numOf(form, 'price');
+    if (thick === null || width === null || len === null || Number.isNaN(qty) || Number.isNaN(price)) {
+      return show(form, { ...empty, error: 'Check the numbers. Inches can be 2, 1.5 or 1 1/2.' });
+    }
+    const r = computeBoardFeet(thick, width, len ?? 0, qty);
+    if (!r) return show(form, { ...empty, error: '' });
+    const cost = price !== undefined && price >= 0
+      ? (r.total * price).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+      : '—';
+    show(form, { error: '', total: round(r.total, 2), each: round(r.perPiece, 2), cost });
+  });
+</script>

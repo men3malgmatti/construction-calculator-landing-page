@@ -177,3 +177,20 @@ export const computeStuds = (
   const extras = Math.max(0, Math.floor(corners)) + Math.max(0, Math.floor(tees));
   return { wallStuds, extras, total: wallStuds + extras };
 };
+
+export interface BoardFeetResult {
+  perPiece: number;
+  total: number;
+}
+
+/** Board feet: thickness × width × length in cubic inches ÷ 144, times the number of boards. */
+export const computeBoardFeet = (
+  thicknessInches: number,
+  widthInches: number,
+  lengthInches: number,
+  quantity = 1,
+): BoardFeetResult | null => {
+  if (!(thicknessInches > 0) || !(widthInches > 0) || !(lengthInches > 0) || !(quantity > 0)) return null;
+  const perPiece = (thicknessInches * widthInches * lengthInches) / 144;
+  return { perPiece, total: perPiece * quantity };
+};
