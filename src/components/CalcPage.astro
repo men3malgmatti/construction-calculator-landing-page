@@ -9,8 +9,13 @@ interface Props {
   description: string;
   h1: string;
   intro: string;
+  /** App pitch under the calculator. Set it when the app does not have this tool. */
+  cta?: string;
 }
-const { slug, title, description, h1, intro } = Astro.props;
+const {
+  slug, title, description, h1, intro,
+  cta = 'Xcal has a feet-inch-fraction keypad, this tool and more, and keeps your entries saved.',
+} = Astro.props;
 const url = `${SITE_URL}/${slug}/`;
 const jsonLd = [
   {
@@ -51,8 +56,8 @@ const others = CALCULATORS.filter((c) => c.slug !== slug);
     <section class="app-cta">
       <img src="/assets/cta-phone.webp" alt="" width="340" height="373" loading="lazy" />
       <div>
-        <h2>Do this on the job, on your iPhone</h2>
-        <p>Xcal has a feet-inch-fraction keypad, this tool and more, and keeps your entries saved.</p>
+        <h2>{Astro.props.cta ? 'Take Xcal to the job, on your iPhone' : 'Do this on the job, on your iPhone'}</h2>
+        <p>{cta}</p>
         <AppStoreButton placement={`page-${slug}`} variant="dark" />
       </div>
     </section>

@@ -13,7 +13,10 @@ export const CALCULATORS = [
   { slug: 'board-foot-calculator', name: 'Board Foot Calculator', short: 'Board feet and lumber cost from thickness, width and length' },
   { slug: 'roof-pitch-calculator', name: 'Roof Pitch Calculator', short: 'Pitch, angle and slope from rise and run' },
   { slug: 'stair-stringer-calculator', name: 'Stair Stringer Calculator', short: 'Stringer length, rise and run per step, and angle' },
+  { slug: 'concrete-block-calculator', name: 'Concrete Block Calculator', short: 'Blocks, courses and mortar bags for a wall' },
   { slug: 'rafter-calculator', name: 'Rafter Calculator', short: 'Common, hip and jack rafter lengths from run and pitch' },
   { slug: 'inch-fraction-calculator', name: 'Inch Fraction Calculator', short: 'Decimal inches to the nearest fraction, and back' },
   { slug: 'stud-calculator', name: 'Stud Calculator', short: 'Stud count for a wall at 12, 16 or 24 inches on center' },
+  { slug: 'squaring-a-foundation-calculator', name: 'Squaring a Foundation Calculator', short: 'The diagonal for a square foundation, slab or deck' },
+  { slug: 'crown-molding-calculator', name: 'Crown Molding Calculator', short: 'Miter and bevel angles for crown cut flat' },
 ] as const;

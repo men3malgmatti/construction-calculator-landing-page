@@ -194,3 +194,60 @@ export const computeBoardFeet = (
   const perPiece = (thicknessInches * widthInches * lengthInches) / 144;
   return { perPiece, total: perPiece * quantity };
 };
+
+/** Face of a standard block with its 3/8 in mortar joints: 8 in high × 16 in long. */
+export const BLOCK_FACE_FT2 = (8 * 16) / 144;
+export const BLOCK_COURSE_INCHES = 8;
+/** 8x8x16 blocks laid per 80 lb bag of mortar mix (Quikrete Mortar Mix 1102 data sheet: "up to 13"). */
+export const BLOCKS_PER_MORTAR_BAG = 13;
+
+export interface BlockResult {
+  area: number; // sq ft, openings taken out
+  blocks: number;
+  blocksWithWaste: number;
+  courses: number;
+  mortarBags: number;
+}
+
+/** Rounds up, ignoring floating point noise such as 198.00000000000003. */
+const ceil = (v: number): number => Math.ceil(v - 1e-9);
+
+/** Concrete block wall: wall area less openings ÷ block face, rounded up. */
+export const computeBlocks = (
+  lengthInches: number,
+  heightInches: number,
+  openingsFt2 = 0,
+  wastePercent = 0,
+): BlockResult | null => {
+  if (!(lengthInches > 0) || !(heightInches > 0) || !(openingsFt2 >= 0) || !(wastePercent >= 0)) return null;
+  const area = (lengthInches * heightInches) / 144 - openingsFt2;
+  if (!(area > 0)) return null;
+  const exact = area / BLOCK_FACE_FT2;
+  const blocks = ceil(exact);
+  return {
+    area,
+    blocks,
+    blocksWithWaste: ceil(exact * (1 + wastePercent / 100)),
+    courses: ceil(heightInches / BLOCK_COURSE_INCHES),
+    mortarBags: ceil(blocks / BLOCKS_PER_MORTAR_BAG),
+  };
+};
+
+export interface CrownResult {
+  miter: number;
+  bevel: number;
+}
+
+/**
+ * Crown molding cut flat on a compound miter saw. Spring angle s is measured from the wall, corner angle c is
+ * 90 for a square corner: miter = atan(sin s ÷ tan(c/2)), bevel = asin(cos s × cos(c/2)).
+ */
+export const computeCrown = (springDegrees: number, cornerDegrees: number): CrownResult | null => {
+  if (!(springDegrees > 0 && springDegrees < 90) || !(cornerDegrees > 0 && cornerDegrees < 180)) return null;
+  const s = rad(springDegrees);
+  const half = rad(cornerDegrees / 2);
+  return {
+    miter: deg(Math.atan(Math.sin(s) / Math.tan(half))),
+    bevel: deg(Math.asin(Math.cos(s) * Math.cos(half))),
+  };
+};

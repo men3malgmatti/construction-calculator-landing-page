@@ -1,0 +1,66 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import { computeCrown } from '../../lib/calc.ts';
+
+const springs = [38, 45, 52];
+const table = [80, 85, 88, 90, 92, 95, 100, 120, 135].map((corner) => ({
+  corner,
+  cells: springs.map((s) => {
+    const r = computeCrown(s, corner)!;
+    return `${r.miter.toFixed(1)}° / ${r.bevel.toFixed(1)}°`;
+  }),
+}));
+---
+<CalcPage
+  slug="crown-molding-calculator"
+  title="Crown Molding Calculator: Miter and Bevel Angles | Xcal"
+  description="Free crown molding calculator. Enter the spring angle and the wall corner angle to get the miter and bevel settings for cutting crown flat on a compound miter saw."
+  h1="Crown Molding Calculator"
+  intro="Enter the spring angle of the molding and the angle of the corner. You get the miter and bevel settings for cutting the crown lying flat on a compound miter saw."
+  cta="Xcal has a feet-inch-fraction keypad and tools for stairs, roofs, triangles and more, and keeps your entries saved."
+>
+  <form id="crown">
+    <div class="inputs">
+      <label class="field"><span>Spring angle (degrees)</span><input name="spring" type="text" inputmode="decimal" value="38" /></label>
+      <label class="field"><span>Corner angle (degrees)</span><input name="corner" type="text" inputmode="decimal" value="90" /></label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Miter (table)</dt><dd data-out="miter">—</dd></div>
+      <div class="main"><dt>Bevel (blade tilt)</dt><dd data-out="bevel">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>What is the spring angle?</h2>
+    <p>It is the angle between the back of the molding and the wall. Crown sold as 52/38 has a 38° spring angle, and crown sold as 45/45 has a 45° spring angle. If you don't know yours, hold a piece in a framing square the way it sits on the wall and measure the angle at the wall side.</p>
+    <h2>The formula</h2>
+    <p>With spring angle S and corner angle C: <code>miter = atan(sin S ÷ tan(C ÷ 2))</code> and <code>bevel = asin(cos S × cos(C ÷ 2))</code>.</p>
+    <h2>Example</h2>
+    <p>For 52/38 crown in a square 90° corner, enter 38 and 90. The miter is 31.62° and the bevel is 33.86°.</p>
+    <h2>Miter and bevel chart</h2>
+    <p>Each cell is miter / bevel, for molding cut flat.</p>
+    <table>
+      <thead><tr><th>Corner</th>{springs.map((s) => <th>{s}° spring</th>)}</tr></thead>
+      <tbody>{table.map((r) => <tr><td>{r.corner}°</td>{r.cells.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+    </table>
+    <h2>Before you cut</h2>
+    <p>Measure the corner, because walls are often not exactly 90°. Inside and outside corners of the same angle use the same two settings. What changes is the side you swing the saw to and which edge of the molding sits against the fence, so follow your saw's manual and test on scrap first.</p>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { computeCrown } from '../../lib/calc.ts';
+  import { round } from '../../lib/measure.ts';
+  import { bind, numOf, show } from '../../lib/dom.ts';
+
+  const form = document.getElementById('crown') as HTMLFormElement;
+  const empty = { miter: '—', bevel: '—' };
+  bind(form, () => {
+    const spring = numOf(form, 'spring'), corner = numOf(form, 'corner');
+    if (spring === undefined || corner === undefined) return show(form, { ...empty, error: '' });
+    const r = computeCrown(spring, corner);
+    if (!r) return show(form, { ...empty, error: 'The spring angle must be between 0 and 90, and the corner between 0 and 180.' });
+    show(form, { error: '', miter: `${round(r.miter)}°`, bevel: `${round(r.bevel)}°` });
+  });
+</script>
