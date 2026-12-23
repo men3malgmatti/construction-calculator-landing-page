@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  computeBoardFeet, computeConcrete, computeStairs, computeRafter, computeStuds, computeTriangle, pitchFromRiseRun } from '../src/lib/calc.ts';
+  computeBlocks, computeBoardFeet, computeConcrete, computeCrown, computeStairs, computeRafter, computeStuds, computeTriangle, pitchFromRiseRun } from '../src/lib/calc.ts';
 import { formatFeetInchFraction, formatInchFraction, parseInches, toInches } from '../src/lib/measure.ts';
 
 const close = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
@@ -56,4 +56,29 @@ test('page examples: board feet', () => {
   close(computeBoardFeet(2, 4, 96)!.perPiece, 5.3333333, 1e-6);
   assert.equal(computeBoardFeet(1, 12, 12)!.perPiece, 1);
   assert.equal(computeBoardFeet(0, 6, 120), null);
+});
+
+test('page examples: concrete block wall 20 x 8 ft', () => {
+  assert.deepEqual(computeBlocks(240, 96, 0, 10), { area: 160, blocks: 180, blocksWithWaste: 198, courses: 12, mortarBags: 14 });
+  assert.equal(computeBlocks(240, 96, 20)!.blocks, 158); // 140 sq ft x 1.125 = 157.5
+  assert.equal(computeBlocks(120, 96, 80), null);
+  assert.equal(computeBlocks(240, 96, -1), null);
+});
+
+test('page examples: squaring a 30 x 40 ft foundation', () => {
+  assert.equal(formatFeetInchFraction(computeTriangle({ rise: 480, run: 360 })!.diagonal), '50 ft');
+  assert.equal(formatFeetInchFraction(computeTriangle({ rise: 144, run: 144 })!.diagonal), '16 ft 11 5/8 in');
+});
+
+test('page examples: crown molding', () => {
+  const square = computeCrown(38, 90)!;
+  close(square.miter, 31.62, 0.005);
+  close(square.bevel, 33.86, 0.005);
+  const sharp = computeCrown(38, 60)!; // same case as the app's test
+  close(sharp.miter, 46.84, 0.005);
+  close(sharp.bevel, 43.03, 0.005);
+  close(computeCrown(45, 90)!.miter, 35.26, 0.005);
+  close(computeCrown(45, 90)!.bevel, 30, 0.005);
+  assert.equal(computeCrown(0, 90), null);
+  assert.equal(computeCrown(38, 180), null);
 });

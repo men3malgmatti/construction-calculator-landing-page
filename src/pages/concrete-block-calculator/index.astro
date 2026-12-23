@@ -1,0 +1,73 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import LengthInput from '../../components/LengthInput.astro';
+import { computeBlocks } from '../../lib/calc.ts';
+
+const heights = [4, 6, 8];
+const table = [10, 20, 30, 40, 50].map((len) => ({
+  len,
+  cells: heights.map((h) => computeBlocks(len * 12, h * 12)!.blocks),
+}));
+---
+<CalcPage
+  slug="concrete-block-calculator"
+  title="Concrete Block Calculator: Blocks and Mortar for a Wall | Xcal"
+  description="Free concrete block calculator. Enter wall length and height to get the number of 8x8x16 blocks, courses and 80 lb bags of mortar, with openings and waste."
+  h1="Concrete Block Calculator"
+  intro="Enter the length and height of the wall. Take out doors and windows, and add a waste percentage if you want one. You get the number of standard 16 in long, 8 in high blocks, the courses and the mortar bags."
+  cta="Xcal has a feet-inch-fraction keypad and tools for concrete, drywall, studs and more, and keeps your entries saved."
+>
+  <form id="blocks">
+    <div class="inputs">
+      <LengthInput name="len" label="Wall length" ft="20" />
+      <LengthInput name="height" label="Wall height" ft="8" />
+      <label class="field"><span>Openings (sq ft)</span><input name="open" type="text" inputmode="decimal" value="0" /></label>
+      <label class="field"><span>Waste (%)</span><input name="waste" type="text" inputmode="decimal" value="10" /></label>
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Blocks, with waste</dt><dd data-out="total">—</dd></div>
+      <div><dt>Blocks, no waste</dt><dd data-out="blocks">—</dd></div>
+      <div><dt>Courses</dt><dd data-out="courses">—</dd></div>
+      <div><dt>Mortar, 80 lb bags</dt><dd data-out="mortar">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How the block count works</h2>
+    <p>A standard block covers 16 in by 8 in of wall once the mortar joints are included. That is 0.89 sq ft, or 1.125 blocks per square foot. Blocks = <code>(length × height − openings) × 1.125</code>, rounded up.</p>
+    <p>The thickness of the block does not change the count. A 6 in, 8 in or 12 in thick block with the same 8 in by 16 in face covers the same area.</p>
+    <p>Courses are the wall height divided by 8 in, rounded up.</p>
+    <h2>How much mortar for concrete blocks?</h2>
+    <p>The mortar figure uses 13 blocks per 80 lb bag, for 8x8x16 blocks. That is the "up to" number on the <a href="https://www.quikrete.com/PDFs/DATA_SHEET-Mortar%20Mix%201102.pdf" rel="noopener">Quikrete Mortar Mix data sheet</a>, so buy some extra. It does not include grout or concrete for filling the cores.</p>
+    <h2>Example</h2>
+    <p>A wall 20 ft long and 8 ft high is 160 sq ft. 160 × 1.125 = 180 blocks, or 198 with 10% waste. It is 12 courses high and takes 14 bags of mortar.</p>
+    <p>For the footing under the wall, use the <a href="/concrete-calculator/">concrete calculator</a>.</p>
+    <h2>Blocks needed by wall size</h2>
+    <p>No openings and no waste.</p>
+    <table>
+      <thead><tr><th>Wall length</th>{heights.map((h) => <th>{h} ft high</th>)}</tr></thead>
+      <tbody>{table.map((r) => <tr><td>{r.len} ft</td>{r.cells.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+    </table>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { computeBlocks } from '../../lib/calc.ts';
+  import { bind, lengthOf, numOf, show } from '../../lib/dom.ts';
+
+  const form = document.getElementById('blocks') as HTMLFormElement;
+  const empty = { total: '—', blocks: '—', courses: '—', mortar: '—' };
+  bind(form, () => {
+    const len = lengthOf(form, 'len'), height = lengthOf(form, 'height');
+    const open = numOf(form, 'open') ?? 0, waste = numOf(form, 'waste') ?? 0;
+    if (len === null || height === null || Number.isNaN(open) || Number.isNaN(waste)) {
+      return show(form, { ...empty, error: 'Check the numbers. Inches can be 4, 4.5 or 4 1/2.' });
+    }
+    if (!len || !height) return show(form, { ...empty, error: '' });
+    const r = computeBlocks(len, height, open, waste);
+    if (!r) return show(form, { ...empty, error: 'The openings must be smaller than the wall, and no value can be negative.' });
+    const n = (v: number) => v.toLocaleString('en-US');
+    show(form, { error: '', total: n(r.blocksWithWaste), blocks: n(r.blocks), courses: n(r.courses), mortar: n(r.mortarBags) });
+  });
+</script>

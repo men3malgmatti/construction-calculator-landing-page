@@ -1,0 +1,72 @@
+---
+import CalcPage from '../../components/CalcPage.astro';
+import LengthInput from '../../components/LengthInput.astro';
+import { computeTriangle } from '../../lib/calc.ts';
+import { formatFeetInchFraction } from '../../lib/measure.ts';
+
+const table = [[10, 10], [12, 12], [12, 16], [16, 20], [20, 20], [24, 24], [24, 36], [30, 40], [40, 60]].map(([a, b]) => ({
+  size: `${a} ft x ${b} ft`,
+  diagonal: formatFeetInchFraction(computeTriangle({ rise: a * 12, run: b * 12 })!.diagonal),
+}));
+---
+<CalcPage
+  slug="squaring-a-foundation-calculator"
+  title="Squaring a Foundation Calculator: Diagonal in Feet and Inches | Xcal"
+  description="Free calculator for squaring a foundation, slab or deck. Enter length and width to get the diagonal in feet, inches and fractions, then check your two diagonals."
+  h1="Squaring a Foundation Calculator"
+  intro="Enter the length and width of the foundation, slab or deck to get the diagonal you should measure from corner to corner. Then enter your two measured diagonals to see how far apart they are."
+  cta="Xcal has a feet-inch-fraction keypad and a right triangle tool that gives you the diagonal, and keeps your entries saved."
+>
+  <form id="square">
+    <div class="inputs">
+      <LengthInput name="len" label="Length" ft="40" />
+      <LengthInput name="width" label="Width" ft="30" />
+      <LengthInput name="d1" label="Measured diagonal 1 (optional)" />
+      <LengthInput name="d2" label="Measured diagonal 2 (optional)" />
+    </div>
+    <p class="error" data-out="error"></p>
+    <dl class="results">
+      <div class="main"><dt>Diagonal should be</dt><dd data-out="diag">—</dd></div>
+      <div><dt>Difference between diagonals</dt><dd data-out="diff">—</dd></div>
+    </dl>
+  </form>
+
+  <Fragment slot="explain">
+    <h2>How to square a foundation</h2>
+    <ol>
+      <li>Lay out the four sides with string lines and check that opposite sides are the same length.</li>
+      <li>Measure both diagonals, from corner to opposite corner.</li>
+      <li>If the diagonals match, the layout is square. If one is longer, move the corners on the long diagonal toward each other, keep the side lengths the same, and measure again.</li>
+    </ol>
+    <h2>The formula</h2>
+    <p>The diagonal is the long side of a right triangle: <code>diagonal = √(length² + width²)</code>. Results are rounded to the nearest 1/16 in.</p>
+    <h2>Example</h2>
+    <p>A 30 ft by 40 ft foundation: √(30² + 40²) = 50 ft. Both diagonals should measure 50 ft.</p>
+    <h2>Checking one corner with 3-4-5</h2>
+    <p>Mark 3 ft along one side and 4 ft along the other. The corner is square when the marks are 5 ft apart. On a big layout, use a larger multiple such as 9, 12 and 15 ft, because a small error is easier to see. For other triangles, use the <a href="/right-triangle-calculator/">right triangle calculator</a>.</p>
+    <h2>Diagonals for common sizes</h2>
+    <table>
+      <thead><tr><th>Size</th><th>Diagonal</th></tr></thead>
+      <tbody>{table.map((r) => <tr><td>{r.size}</td><td>{r.diagonal}</td></tr>)}</tbody>
+    </table>
+  </Fragment>
+</CalcPage>
+
+<script>
+  import { computeTriangle } from '../../lib/calc.ts';
+  import { formatFeetInchFraction as fmt } from '../../lib/measure.ts';
+  import { bind, lengthOf, show } from '../../lib/dom.ts';
+
+  const form = document.getElementById('square') as HTMLFormElement;
+  const empty = { diag: '—', diff: '—' };
+  bind(form, () => {
+    const len = lengthOf(form, 'len'), width = lengthOf(form, 'width');
+    const d1 = lengthOf(form, 'd1'), d2 = lengthOf(form, 'd2');
+    if (len === null || width === null || d1 === null || d2 === null) {
+      return show(form, { ...empty, error: 'Check the numbers. Inches can be 4, 4.5 or 4 1/2.' });
+    }
+    const r = computeTriangle({ rise: len, run: width });
+    if (!r) return show(form, { ...empty, error: '' });
+    show(form, { error: '', diag: fmt(r.diagonal), diff: d1 && d2 ? fmt(Math.abs(d1 - d2)) : '—' });
+  });
+</script>
